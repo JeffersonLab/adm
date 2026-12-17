@@ -221,5 +221,6 @@ the pull request's required checks.
   `### Highlights` and any `### Upgrade steps` (such as SQL for existing databases), as
   README's [Release](README.md#release) describes; checks and attribution go under later `##`
   headings. Versions: [Semantic Versioning](https://semver.org/).
-- Queue: the period's GitHub organization project. The agent cannot add items; report opened
-  pull requests and issues so the person can add them.
+- Queue: the period's GitHub organization project. A scheduled job adds issues labeled
+  `source::ai`, and pull requests with that label and no linked issue. Label what you open;
+  don't ask the person to add it.
