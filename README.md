@@ -93,7 +93,7 @@ public and private key pair for the Wildfly user via `ssh-keygen` and then add t
 file of each remote user account needed for deployments.   It's also possible to use Kerberos and keytabs instead.
 
 ### Token audience
-In a Keycloak realm shared with other applications, Keycloak issues tokens to each of them for the same users, with the same realm roles.  So that the app takes only the bearer tokens meant for it, turn on the audience check for `adm.war` in Wildfly, as the [Dockerfile](https://github.com/JeffersonLab/adm/blob/main/Dockerfile) does:
+In a Keycloak realm shared with other applications, Keycloak issues tokens to each of them for the same users, with the same realm roles.  So that the app takes only the bearer tokens meant for it, turn on the audience check for `adm.war` in Wildfly. Set `KEYCLOAK_VERIFY_AUDIENCE=true` for the [jeffersonlab/wildfly](https://github.com/JeffersonLab/wildfly) setup's `config_keycloak_client` (4.1.0 and later), as the demo's [app-setup.env](https://github.com/JeffersonLab/adm/blob/main/container/app/app-setup.env) does, or on a server already set up, with `jboss-cli.sh`:
 ```
 /subsystem=elytron-oidc-client/secure-deployment=adm.war:write-attribute(name=verify-token-audience,value=true)
 ```
@@ -203,7 +203,7 @@ FRONTEND_SERVER_URL=https://localhost:8443
 ```
 Further, the local DataSource must also leverage localhost port forwarding so the `standalone.xml` connection-url field should be: `jdbc:oracle:thin:@//localhost:1521/xepdb1`.
 
-The [server](https://github.com/JeffersonLab/wildfly/blob/main/scripts/server-setup.sh) and [app](https://github.com/JeffersonLab/wildfly/blob/main/scripts/app-setup.sh) setup scripts can be used to setup a local instance of Wildfly.
+The [wildfly-lib.sh](https://github.com/JeffersonLab/wildfly/blob/main/scripts/wildfly-lib.sh) setup functions can be used to set up a local instance of Wildfly, as the [Dockerfile](https://github.com/JeffersonLab/adm/blob/main/Dockerfile) does.
 
 The user you use to run Wildfly needs to have an SSH public/private key pair (ssh-keygen) in the default location (~/.ssh).   The public key needs to be added to the `authorized_keys` file of user `testuser` in the container of the `sshd` service.  This can be done by creating a file named `.env` in the root of the project containing the env name "TEST_USER_AUTHORIZED_KEY" with value being Wildfly user's public key.  This env will then be passed in via deps.yaml environment setting.
 

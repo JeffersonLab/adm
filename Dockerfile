@@ -1,5 +1,5 @@
 ARG BUILD_IMAGE=gradle:9-jdk21
-ARG RUN_IMAGE=jeffersonlab/wildfly:3.1.1
+ARG RUN_IMAGE=jeffersonlab/wildfly:4.2.0
 ARG SSHD_VER=2.18.0
 
 ################## Stage 0
@@ -22,16 +22,8 @@ ARG SSHD_VER
 COPY --from=builder /app/container/app/app-setup.env /
 COPY --from=builder /app/container/app/pre-entrypoint.sh /
 USER root
-# verify-token-audience: take only the bearer tokens issued for this app (aud names its client), not
-# those the realm issues to its other clients.  Keycloak needs an audience mapper for it (README)
-RUN /server-setup.sh /app-setup.env wildfly_start_and_wait \
-     && /app-setup.sh /app-setup.env config_keycloak_client \
-     && /opt/wildfly/current/bin/jboss-cli.sh -c \
-          '/subsystem=elytron-oidc-client/secure-deployment=adm.war:write-attribute(name=verify-token-audience,value=true)' \
-     && /app-setup.sh /app-setup.env config_oracle_client \
-     && /server-setup.sh /app-setup.env config_email \
-     && /server-setup.sh /app-setup.env wildfly_reload \
-     && /server-setup.sh /app-setup.env wildfly_stop \
+RUN /wildfly-lib.sh -e /app-setup.env wildfly_start_and_wait config_keycloak_client config_oracle_client \
+         config_email wildfly_reload wildfly_stop \
      && rm -rf /opt/wildfly/current/standalone/configuration/standalone_xml_history
 
 RUN mkdir -p /home/dev/.ssh \
